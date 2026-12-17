@@ -10,6 +10,10 @@ drop policy if exists pe_insert on public.print_editions;
 create policy pe_insert on public.print_editions for insert to authenticated
   with check (public.current_role_name() in ('admin','member'));
 
+drop policy if exists exports_read on public.exports;
+create policy exports_read on public.exports for select to authenticated
+  using (public.current_role_name() in ('admin','member'));
+
 drop policy if exists exports_insert on public.exports;
 create policy exports_insert on public.exports for insert to authenticated
   with check (public.current_role_name() in ('admin','member'));

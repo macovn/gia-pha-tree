@@ -20,11 +20,12 @@ check('Thành viên đọc đề xuất', security.includes('create policy pr_re
 check('Thành viên gửi đề xuất', security.includes('create policy pr_insert'));
 check('Thành viên ghi lịch sử ấn bản in', security.includes('create policy pe_insert'));
 check('Thành viên ghi lịch sử xuất file', security.includes('create policy exports_insert'));
+check('Thành viên đọc lịch sử xuất file', security.includes('create policy exports_read'));
 check('app_settings trực tiếp chỉ Admin', /create policy settings_admin[\s\S]*current_role_name\(\) = 'admin'/.test(security));
 check('RPC cài đặt công khai không trả email nhắc giỗ', security.includes('get_public_settings') && !security.slice(security.indexOf('get_public_settings')).includes('reminder_email'));
 check('Storage đọc chỉ tài khoản đã đăng nhập', security.includes('create policy "gia-pha-media read"') && security.includes("for select to authenticated"));
 check('Storage không còn policy đọc public ở phần bảo mật cuối', !security.includes('for select to public'));
-check('Migration 038 có đủ policy bổ sung', ['pr_read', 'pe_insert', 'exports_insert', 'get_public_settings'].every((x) => migration.includes(x)));
+check('Migration 038 có đủ policy bổ sung', ['pr_read', 'pe_insert', 'exports_read', 'exports_insert', 'get_public_settings'].every((x) => migration.includes(x)));
 
 if (failed > 0) {
   console.error(`${failed} kiểm tra RLS lỗi.`);

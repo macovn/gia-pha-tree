@@ -1422,6 +1422,8 @@ create policy settings_admin on public.app_settings for all to authenticated
   with check (public.current_role_name() = 'admin');
 
 alter table public.exports enable row level security;
+create policy exports_read on public.exports for select to authenticated
+  using (public.current_role_name() in ('admin','member'));
 create policy exports_insert on public.exports for insert to authenticated
   with check (public.current_role_name() in ('admin','member'));
 create policy exports_admin on public.exports for all to authenticated
