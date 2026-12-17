@@ -16,6 +16,7 @@ const mjsTests = [
   'scripts/test-seed-mau.mjs',
   'scripts/test-xung-ho.mjs',
   'scripts/test-thu-tu-hook.mjs',
+  'scripts/test-rls-policy.mjs',
 ];
 const tsTests = [
   'scripts/test-diff-compare.ts',

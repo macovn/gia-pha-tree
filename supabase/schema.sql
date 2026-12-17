@@ -1372,6 +1372,8 @@ create policy members_admin_write on public.members for all to authenticated
   with check (public.current_role_name() = 'admin');
 
 alter table public.pending_requests enable row level security;
+create policy pr_read on public.pending_requests for select to authenticated
+  using (public.current_role_name() in ('admin','member'));
 create policy pr_insert on public.pending_requests for insert to authenticated
   with check (public.current_role_name() in ('admin','member'));
 create policy pr_admin on public.pending_requests for all to authenticated
@@ -1408,6 +1410,8 @@ create policy ms_admin on public.member_stories for all to authenticated
 alter table public.print_editions enable row level security;
 create policy pe_read on public.print_editions for select to authenticated
   using (public.current_role_name() in ('admin','member'));
+create policy pe_insert on public.print_editions for insert to authenticated
+  with check (public.current_role_name() in ('admin','member'));
 create policy pe_admin on public.print_editions for all to authenticated
   using (public.current_role_name() = 'admin')
   with check (public.current_role_name() = 'admin');
@@ -1418,9 +1422,38 @@ create policy settings_admin on public.app_settings for all to authenticated
   with check (public.current_role_name() = 'admin');
 
 alter table public.exports enable row level security;
+create policy exports_insert on public.exports for insert to authenticated
+  with check (public.current_role_name() in ('admin','member'));
 create policy exports_admin on public.exports for all to authenticated
   using (public.current_role_name() = 'admin')
   with check (public.current_role_name() = 'admin');
+
+-- Cài đặt hiển thị cho Thành viên: chỉ tên họ và câu đối. Email nhắc giỗ
+-- vẫn chỉ Admin đọc qua policy settings_admin ở trên.
+create or replace function public.get_public_settings()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare v_row public.app_settings%rowtype;
+begin
+  if public.current_role_name() not in ('admin','member') then
+    raise exception 'Chua dang nhap';
+  end if;
+  select * into v_row from public.app_settings where id = 'default';
+  if not found then
+    return jsonb_build_object('id', 'default', 'ten_ho', '', 'cau_doi_trai', '', 'cau_doi_phai', '');
+  end if;
+  return jsonb_build_object(
+    'id', v_row.id,
+    'ten_ho', coalesce(v_row.ten_ho, ''),
+    'cau_doi_trai', coalesce(v_row.cau_doi_trai, ''),
+    'cau_doi_phai', coalesce(v_row.cau_doi_phai, '')
+  );
+end $$;
+revoke execute on function public.get_public_settings() from anon, public;
+grant execute on function public.get_public_settings() to authenticated;
 
 -- RPC lưu members: chỉ Admin (đã kiểm tra vai trò đầu thân hàm).
 revoke execute on function public.save_members(jsonb) from anon, public;

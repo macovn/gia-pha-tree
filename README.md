@@ -154,7 +154,8 @@ Supabase Dashboard (Authentication → Users).
 
 Đã cài bản trước thì không cần cài lại: lấy code mới (Fork tự cập nhật
 hoặc tải ZIP đè), chạy thêm trong SQL Editor lần lượt
-`supabase/013-nhap-lieu.sql` rồi `supabase/031-xoa-anh.sql` (chạy lại nhiều
+`supabase/013-nhap-lieu.sql`, `supabase/031-xoa-anh.sql` rồi
+`supabase/038-rls-thanh-vien.sql` (chạy lại nhiều
 lần không sao), đặt thêm biến server ở bước 6 nếu chưa có, rồi deploy lại.
 Cài mới từ đầu chỉ cần `supabase/schema.sql` (đã gộp đủ).
 
