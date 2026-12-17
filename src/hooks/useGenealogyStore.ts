@@ -532,6 +532,14 @@ export function useGenealogyStore() {
 
         if (!settingsRes.error && settingsRes.data) {
           setSettings(normalizeSettings(settingsRes.data));
+        } else {
+          // Thành viên không đọc trực tiếp app_settings vì bảng chứa email
+          // nhắc giỗ của Admin. RPC chỉ trả tên họ và câu đối hiển thị.
+          const { data: publicSettings, error: publicSettingsError } =
+            await supabase.rpc('get_public_settings');
+          if (!cancelled && !publicSettingsError && publicSettings) {
+            setSettings(normalizeSettings(publicSettings));
+          }
         }
 
         // Bản Nâng cấp: tải media/stories riêng — bảng chưa tồn tại (chưa chạy
